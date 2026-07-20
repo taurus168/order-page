@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樂齡學習：模擬手機點餐</title>
+    <style>
+        /* 專為長輩設計的 CSS：大字體、高對比、大點擊範圍 */
+        body {
+            font-family: 'Helvetica Neue', Arial, 'LiHei Pro', sans-serif;
+            background-color: #f4f5f7;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .mobile-container {
+            width: 100%;
+            max-width: 480px; /* 模擬手機寬度 */
+            background-color: #ffffff;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 26px;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ffe082;
+        }
+        label.section-title {
+            display: block;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        /* 大按鈕式的單選選項 */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            background-color: #fff;
+            padding: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .radio-label input[type="radio"] {
+            transform: scale(1.8); /* 放大單選框 */
+            margin-right: 15px;
+        }
+        /* 選中時的樣式變更 */
+        .radio-label input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        .radio-label:has(input[type="radio"]:checked) {
+            border-color: #d32f2f;
+            background-color: #ffebee;
+        }
+        
+        /* 一般輸入框設計 */
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-top: 5px;
+        }
+        /* 隱藏區塊（雲端發票用） */
+        #barcode-section {
+            display: none;
+            margin-top: 15px;
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed #2196f3;
+        }
+        .submit-btn {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            font-size: 26px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .submit-btn:active {
+            background-color: #388E3C;
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <h1>📱 練習線上點餐</h1>
+    <p style="text-align: center; font-size: 18px; color: #666;">別擔心按錯，這是練習用的網頁喔！</p>
+
+    <form id="orderForm">
+        <!-- 1. 餐點選擇 -->
+        <div class="form-group">
+            <label class="section-title">🍱 1. 選擇主餐 (必選)</label>
+            <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="food" value="香滷排骨飯" required> <span>香滷排骨飯 ($100)</span></label>
+                <label class="radio-label"><input type="radio" name="food" value="酥炸雞腿飯"> <span>酥炸雞腿飯 ($120)</span></label>
+                <label class="radio-label"><input type="radio" name="food" value="健康素食便當"> <span>健康素食便當 ($90)</span></label>
+            </div>
+        </div>
+
+        <!-- 2. 飲料選擇 -->
+        <div class="form-group">
+            <label class="section-title">🥤 2. 選擇飲料 (必選)</label>
+            <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="drink" value="古早味紅茶" required> <span>古早味紅茶</span></label>
+                <label class="radio-label"><input type="radio" name="drink" value="無糖綠茶"> <span>無糖綠茶</span></label>
+                <label class="radio-label"><input type="radio" name="drink" value="熱貢丸湯"> <span>熱貢丸湯</span></label>
+                <label class="radio-label"><input type="radio" name="drink" value="不需要飲料"> <span>不需要飲料</span></label>
+            </div>
+        </div>
+
+        <!-- 3. 基本資料 -->
+        <div class="form-group">
+            <label class="section-title">👤 3. 您的姓名</label>
+            <input type="text" id="customerName" placeholder="請輸入姓名（例如：王大明）" required>
+        </div>
+
+        <!-- 4. 付款方式 -->
+        <div class="form-group">
+            <label class="section-title">💰 4. 付款方式</label>
+            <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="payment" value="現金" required> <span>💵 取餐時付現金</span></label>
+                <label class="radio-label"><input type="radio" name="payment" value="行動支付"> <span>📱 LINE Pay 等行動支付</span></label>
+                <label class="radio-label"><input type="radio" name="payment" value="信用卡"> <span>💳 信用卡付款</span></label>
+            </div>
+        </div>
+
+        <!-- 5. 發票選擇 -->
+        <div class="form-group">
+            <label class="section-title">🧾 5. 發票選擇</label>
+            <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="invoice" value="紙本發票" onchange="toggleBarcode(false)" required> <span>列印紙本發票</span></label>
+                <label class="radio-label"><input type="radio" name="invoice" value="雲端發票" onchange="toggleBarcode(true)"> <span>存入雲端發票 (手機載具)</span></label>
+                <label class="radio-label"><input type="radio" name="invoice" value="捐贈發票" onchange="toggleBarcode(false)"> <span>捐贈給創世基金會</span></label>
+            </div>
+            
+            <!-- 選擇雲端發票時才會出現的區塊 -->
+            <div id="barcode-section">
+                <label for="barcode" style="font-size: 18px; font-weight: bold;">請輸入手機條碼：</label>
+                <input type="text" id="barcode" placeholder="例如：/AB12345">
+            </div>
+        </div>
+
+        <!-- 6. 附註 -->
+        <div class="form-group">
+            <label class="section-title">📝 6. 其他附註 (可不填)</label>
+            <textarea id="notes" rows="3" placeholder="例如：飯少一點、不要加蔥..."></textarea>
+        </div>
+
+        <!-- 送出按鈕 -->
+        <button type="submit" class="submit-btn">✅ 確認點餐</button>
+    </form>
+</div>
+
+<script>
+    // 控制「手機條碼」輸入框的顯示與隱藏
+    function toggleBarcode(show) {
+        const barcodeSection = document.getElementById('barcode-section');
+        const barcodeInput = document.getElementById('barcode');
+        if (show) {
+            barcodeSection.style.display = 'block';
+            barcodeInput.setAttribute('required', 'true'); // 若選雲端，則變為必填
+        } else {
+            barcodeSection.style.display = 'none';
+            barcodeInput.removeAttribute('required');
+            barcodeInput.value = ''; // 清空輸入
+        }
+    }
+
+    // 模擬送出表單的行為
+    document.getElementById('orderForm').addEventListener('submit', function(event) {
+        event.preventDefault(); // 防止網頁重新整理
+        
+        // 取得使用者填寫的資料
+        const name = document.getElementById('customerName').value;
+        const food = document.querySelector('input[name="food"]:checked').value;
+        const payment = document.querySelector('input[name="payment"]:checked').value;
+        
+        // 跳出成功提示
+        alert(`🎉 恭喜 ${name} 點餐成功！\n\n這只是一個模擬練習，您做得非常棒！\n\n您剛剛點了：${food}\n付款方式為：${payment}\n\n請安心，不會真的扣款喔！`);
+        
+        // 重新載入表單方便下一次練習
+        window.scrollTo(0, 0);
+        this.reset();
+        toggleBarcode(false);
+    });
+</script>
+
+</body>
+</html>
