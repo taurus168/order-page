@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掃碼線上支付模擬</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 24px;
+        }
+        .shop-header {
+            text-align: center;
+            border-bottom: 2px dashed #e5e7eb;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .shop-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: #111827;
+        }
+        .prompt-text {
+            font-size: 15px;
+            color: #4b5563;
+            margin-top: 6px;
+        }
+        .amount-input-box {
+            background-color: #f9fafb;
+            border: 2px solid #d1d5db;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            margin: 16px 0;
+            transition: border-color 0.2s;
+        }
+        .amount-input-box:focus-within {
+            border-color: #10b981;
+            background-color: #ffffff;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .currency-symbol {
+            font-size: 28px;
+            font-weight: 700;
+            color: #374151;
+        }
+        .amount-input {
+            width: 200px;
+            font-size: 40px;
+            font-weight: 800;
+            color: #10b981;
+            text-align: center;
+            border: none;
+            background: transparent;
+            outline: none;
+        }
+        .amount-input::placeholder {
+            color: #d1d5db;
+            font-size: 32px;
+        }
+        .warning-tip {
+            font-size: 14px;
+            color: #dc2626;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .pay-btn-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .pay-btn-label input {
+            display: none;
+        }
+        .pay-btn-label:has(input:checked) {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+        }
+        .text-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+        }
+        .text-input:focus {
+            border-color: #10b981;
+        }
+        .submit-btn {
+            width: 100%;
+            background-color: #10b981;
+            color: white;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: 800;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+        .footer-note {
+            font-size: 13px;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="shop-header">
+        <span class="badge">特約商店靜態收款碼</span>
+        <div class="shop-name">🍱 樂齡示範便當店</div>
+        <p class="prompt-text">請向店家確認應付金額後自行輸入</p>
+    </div>
+
+    <form id="paymentForm">
+        <!-- 金額輸入區塊（空值，讓同學手動輸入） -->
+        <div class="form-group">
+            <label for="customAmount">請輸入付款金額 (元)：</label>
+            <div class="amount-input-box">
+                <div class="input-row">
+                    <span class="currency-symbol">NT$</span>
+                    <input type="number" id="customAmount" class="amount-input" placeholder="0" min="1" max="99999" required autofocus inputmode="numeric">
+                </div>
+                <div class="warning-tip">⚠️ 提示：請核對是否為便當金額 120 元，切勿多打一個 0！</div>
+            </div>
+        </div>
+
+        <!-- 支付管道選擇 -->
+        <div class="form-group">
+            <label>選擇支付管道：</label>
+            <div class="payment-options">
+                <label class="pay-btn-label">
+                    <input type="radio" name="payType" value="LINE Pay" checked>
+                    <span>🟢 LINE Pay</span>
+                </label>
+                <label class="pay-btn-label">
+                    <input type="radio" name="payType" value="台灣 Pay">
+                    <span>🔴 台灣 Pay</span>
+                </label>
+                <label class="pay-btn-label">
+                    <input type="radio" name="payType" value="街口支付">
+                    <span>🟠 街口支付</span>
+                </label>
+                <label class="pay-btn-label">
+                    <input type="radio" name="payType" value="全支付">
+                    <span>🔵 全支付</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 姓名 / 學號 -->
+        <div class="form-group">
+            <label for="payerName">姓名或座號：</label>
+            <input type="text" id="payerName" class="text-input" placeholder="例如：林同學" required>
+        </div>
+
+        <button type="submit" class="submit-btn">送出並核對金額</button>
+        <p class="footer-note">此為課堂專用練習系統，不會產生任何實體扣款</p>
+    </form>
+</div>
+
+<script>
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const amount = document.getElementById('customAmount').value;
+        const name = document.getElementById('payerName').value;
+        const method = document.querySelector('input[name="payType"]:checked').value;
+
+        // 第一次防呆：確認視窗，要求同學眼見為憑再次確認數字
+        const isConfirmed = confirm(
+            `【付款金額核對確認】\n\n` +
+            `您好，${name}！\n` +
+            `您即將使用【${method}】送出付款：\n\n` +
+            `👉 應付金額為：NT$ 120 元\n` +
+            `👉 您輸入的金額為：NT$ ${amount} 元\n\n` +
+            `請仔細檢查金額是否完全正確？按下「確定」送出付款。`
+        );
+
+        if (isConfirmed) {
+            // 第二次檢查：判斷輸入的金額是否為 120
+            if (Number(amount) === 120) {
+                alert(`🎉 恭喜您！金額核對完全正確（NT$ 120）！\n\n您已成功完成掃碼付款練習！`);
+            } else {
+                alert(`⚠️ 注意！您剛才輸入的金額是 NT$ ${amount} 元，但便當應付金額是 120 元喔！\n\n請重新確認再試一次，養成核對的好習慣！`);
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
